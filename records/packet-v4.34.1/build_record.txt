@@ -1,0 +1,46 @@
+Build record (extract)
+=====================
+
+The lines below are copied unchanged from the build journals on the build host (Linux x86_64, two CPUs,
+16 GB cap). Only timing and status lines are kept: the journals also hold the error lines of intermediate
+build attempts (before the frozen sources existed) and absolute host paths, which are left out here.
+The sources built are exactly the files under lean/ (SHA256SUMS lists them). Lake prints a "Built" line
+only for the slower modules; the others are summarised by "Build completed successfully".
+
+--- journal 1 (modules one or two at a time) ---
+Tue Dec 22 01:34:14 UTC 2026
+toolchain: leanprover/lean4:v4.34.1
+upstream pin: 2b2948b71928c7ed08fd6f32622d83f8379fc77b
+mathlib pin: d13f23b723b8a846827a245b89c10fc7d3f11612
+Build completed successfully (8925 jobs).
+STEP lake build Erdos394Gap.Residue rc=0 3 s
+Build completed successfully (8927 jobs).
+STEP lake build Erdos394Gap.RawSeven Erdos394Gap.RawNine rc=0 3 s
+Build completed successfully (8927 jobs).
+STEP lake build Erdos394Gap.RawThree Erdos394Gap.RawFour rc=0 3 s
+✔ [8927/8927] Built Erdos394Gap.RawTen (21s)
+Build completed successfully (8927 jobs).
+STEP lake build Erdos394Gap.RawFive Erdos394Gap.RawTen rc=0 24 s
+✔ [8926/8927] Built Erdos394Gap.RawEleven (35s)
+Build completed successfully (8927 jobs).
+STEP lake build Erdos394Gap.RawEleven Erdos394Gap.Failures rc=0 39 s
+✔ [8926/8927] Built Erdos394Gap.RawTwelve (177s)
+✔ [8927/8927] Built Erdos394Gap.RawThirteen (277s)
+Build completed successfully (8927 jobs).
+STEP lake build Erdos394Gap.RawTwelve Erdos394Gap.RawThirteen rc=0 458 s
+--- journal 2 (Instances, Bridge) ---
+Tue Dec 22 01:49:57 UTC 2026
+toolchain: leanprover/lean4:v4.34.1
+upstream pin: 2b2948b71928c7ed08fd6f32622d83f8379fc77b
+mathlib pin: d13f23b723b8a846827a245b89c10fc7d3f11612
+STEP lake build Erdos394Gap.Residue rc=0 3 s (lake output: build19.attempt1.log)
+STEP lake build Erdos394Gap.RawSeven Erdos394Gap.RawNine rc=0 3 s (lake output: build19.attempt2.log)
+STEP lake build Erdos394Gap.RawThree Erdos394Gap.RawFour rc=0 3 s (lake output: build19.attempt3.log)
+STEP lake build Erdos394Gap.RawFive Erdos394Gap.RawTen rc=0 3 s (lake output: build19.attempt4.log)
+STEP lake build Erdos394Gap.RawEleven Erdos394Gap.Failures rc=0 3 s (lake output: build19.attempt5.log)
+STEP lake build Erdos394Gap.RawTwelve Erdos394Gap.RawThirteen rc=0 3 s (lake output: build19.attempt6.log)
+STEP lake build (default targets: Instances, Bridge) rc=0 8 s attempt 2 (lake output: build19.final2.log)
+Tue Dec 22 01:52:12 UTC 2026
+--- journal 3 (Bridge, after the namespace fix; final state of the sources) ---
+✔ [9234/9234] Built Erdos394Gap.Bridge (3.0s)
+Build completed successfully (9234 jobs).

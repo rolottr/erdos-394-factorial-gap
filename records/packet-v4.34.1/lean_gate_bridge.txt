@@ -1,0 +1,14 @@
+# lean gate run 2: kernel bridge to the upstream n = 10 declaration. Run 2026-12-22T02:27:45Z on Linux x86_64 (two CPUs, 16 GB cap). Toolchain leanprover/lean4:v4.34.1; mathlib d13f23b723b8a846827a245b89c10fc7d3f11612; formal-conjectures 2b2948b71928c7ed08fd6f32622d83f8379fc77b.
+# Command, from the repository root: python3 tools/lean_gate.py --root lean/erdos394gap --module Erdos394Gap.Instances --theorem Erdos394Gap.factorial_gap_ten --bridge Erdos394Gap.Bridge:Erdos394Gap.Bridge.matches_upstream --bridge-target Erdos394.erdos_394.variants.factorial_gap_10 --upstream-prefix Upstream
+PASS source scan (heuristic pre-filter; 14 files, local imports included; upstream (--upstream-prefix) not scanned: Upstream/Import.lean)
+PASS lake build Erdos394Gap.Instances
+PASS lake build Erdos394Gap.Bridge
+PASS pinned packages (lake-manifest.json)
+PASS kernel replay (leanchecker) Erdos394Gap.Bridge Erdos394Gap.Defs Erdos394Gap.Failures Erdos394Gap.Instances Erdos394Gap.RawEleven Erdos394Gap.RawFive Erdos394Gap.RawFour Erdos394Gap.RawNine Erdos394Gap.RawSeven Erdos394Gap.RawTen Erdos394Gap.RawThirteen Erdos394Gap.RawThree Erdos394Gap.RawTwelve Erdos394Gap.Residue Upstream.Import
+PASS axioms Erdos394Gap.factorial_gap_ten: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos394Gap.Bridge.matches_upstream: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS bridge target: Erdos394Gap.Bridge.matches_upstream states Erdos394.erdos_394.variants.factorial_gap_10 (kernel definitional equality; target declared in FormalConjectures.ErdosProblems.«394»)
+PASS bridge proof uses Erdos394Gap.factorial_gap_ten (reached through its dependencies; this does not show that it is needed)
+PASS statement fidelity: kernel-checked
+RESULT: PASS
+# exit: 0

@@ -1,0 +1,6 @@
+REFERENCE_OK n=10 t2=512000 t3=6398 t4=5373 t5=348 t6=160 t7=30 t8=9 t9=2
+VIOLATION: PLANT_WITNESS t 3 (10!) = 6397 (true 6398) | kind=WITNESS | PLANT_WITNESS: 10! does not divide the product of 3 consecutive integers starting at the claimed t=6397
+VIOLATION: PLANT_MINIMALITY t 8 (9!) = 3 (true 2; 3 is a witness) | kind=MINIMALITY | PLANT_MINIMALITY: 3 is a witness for t 8 (9!) but 2 < 3 is an earlier one
+VIOLATION: PLANT_GAP P(6) claimed true (it fails at k=4) | kind=GAP | PLANT_GAP: P(6) is False but the claim says True (failing k: [4])
+VIOLATION: PLANT_GAP P(7) claimed false (it holds) | kind=GAP | PLANT_GAP: P(7) is True but the claim says False (failing k: none)
+CONTROL_OK

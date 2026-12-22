@@ -1,0 +1,19 @@
+# lean gate run 1: the instances (no bridge). Run 2026-12-22T02:18:16Z on Linux x86_64 (two CPUs, 16 GB cap). Toolchain leanprover/lean4:v4.34.1; mathlib d13f23b723b8a846827a245b89c10fc7d3f11612; formal-conjectures 2b2948b71928c7ed08fd6f32622d83f8379fc77b.
+# Command, from the repository root: python3 tools/lean_gate.py --root lean/erdos394gap --module Erdos394Gap.Instances --theorem Erdos394Gap.conjecture_subset --theorem Erdos394Gap.conjecture_set_card --theorem Erdos394Gap.not_gap_set --theorem Erdos394Gap.gapProperty_iff_le_thirteen --theorem Erdos394Gap.gap_thirteen --theorem Erdos394Gap.gap_twelve --theorem Erdos394Gap.gap_eleven --theorem Erdos394Gap.gap_nine --theorem Erdos394Gap.gap_five --theorem Erdos394Gap.gap_seven
+PASS source scan (heuristic pre-filter; 13 files, local imports included)
+PASS lake build Erdos394Gap.Instances
+PASS pinned packages (lake-manifest.json)
+PASS kernel replay (leanchecker) Erdos394Gap.Defs Erdos394Gap.Failures Erdos394Gap.Instances Erdos394Gap.RawEleven Erdos394Gap.RawFive Erdos394Gap.RawFour Erdos394Gap.RawNine Erdos394Gap.RawSeven Erdos394Gap.RawTen Erdos394Gap.RawThirteen Erdos394Gap.RawThree Erdos394Gap.RawTwelve Erdos394Gap.Residue
+PASS axioms Erdos394Gap.conjecture_subset: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos394Gap.conjecture_set_card: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos394Gap.not_gap_set: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos394Gap.gapProperty_iff_le_thirteen: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos394Gap.gap_thirteen: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos394Gap.gap_twelve: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos394Gap.gap_eleven: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos394Gap.gap_nine: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos394Gap.gap_five: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+PASS axioms Erdos394Gap.gap_seven: ['Classical.choice', 'Quot.sound', 'propext'] (out-of-band audit)
+INFO statement fidelity: not kernel-checked (no --bridge)
+RESULT: PASS
+# exit: 0

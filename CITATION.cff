@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "The Factorial-Gap Property of Erdős Problem #394: Instances up to n = 13 and the First Failures, Checked by the Lean Kernel"
+type: software
+version: "0.1.0"
+date-released: "2026-12-22"
+license: "Apache-2.0"
+repository-code: "https://github.com/rolottr/erdos-394-factorial-gap"
+authors:
+  - given-names: "Nicolas Fernando"
+    family-names: "Martini"
+    email: "nmartini.dev@gmail.com"
+    alias: "rolottr"
+abstract: >-
+  Lean 4 kernel-verified partial results for the factorial-gap variant of Erdős Problem #394:
+  for how many n does t_k(n!) < t_{k-1}(n!) - 1 hold for all 2 <= k < n, where t_k(n) is the least m
+  with n dividing m(m+1)...(m+k-1)? The property is proved for n = 3, 4, 5, 7, 9, 10, 11, 12, 13 (and
+  holds vacuously for n = 0, 1, 2), refuted for n = 6, 8, 14, 15, 16, 17, and classified for every
+  n <= 13. The instance n = 10 (Erdős–Graham–Selfridge) is reproved with the statement of upstream
+  erdos_394.variants.factorial_gap_10 of google-deepmind/formal-conjectures (commit
+  2b2948b71928c7ed08fd6f32622d83f8379fc77b) by the kernel alone, without native_decide or set_option.
+  The set of the conjecture erdos_394.variants.factorial_gap_conjecture is shown to have at least
+  seven elements. Whether it is infinite remains open.
+keywords:
+  - Erdős problems
+  - Erdős #394
+  - Lean 4
+  - products of consecutive integers
+  - factorials
+  - number theory

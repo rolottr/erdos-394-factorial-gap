@@ -1,0 +1,39 @@
+Erdős Problem #394 — The Factorial-Gap Property: Instances up to n = 13 and the First Failures,
+Checked by the Lean Kernel
+Copyright 2026 Nicolas Fernando Martini
+
+Original code and Lean 4 proofs in this repository are licensed under the
+Apache License, Version 2.0 (see LICENSE).
+
+Third-party notice:
+
+This product includes or restates material from formal-conjectures
+(https://github.com/google-deepmind/formal-conjectures), Copyright 2026 The Formal Conjectures Authors,
+licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+
+The following are copied verbatim from FormalConjectures/ErdosProblems/394.lean of
+google-deepmind/formal-conjectures at commit 2b2948b71928c7ed08fd6f32622d83f8379fc77b
+(https://github.com/google-deepmind/formal-conjectures/blob/2b2948b71928c7ed08fd6f32622d83f8379fc77b/FormalConjectures/ErdosProblems/394.lean):
+
+  Original file SHA-256: a97ef5f128a81e3e55f39a367bcff2f0c7fcbbb22f7418f085bf675815a6a0c7
+  Re-checked 22 December 2026: identical to the file on the `main` branch on that date
+  (repository head d4399c9755950c03b62b547218037120d8d73865).
+
+  * the definition `t`, with its docstring — into `Pinned.lean` under the upstream namespace
+    `Erdos394`, and into `Erdos394Gap/Defs.lean` and `Challenge.lean` under the namespace
+    `Erdos394Gap`;
+  * the statements of `erdos_394.variants.factorial_gap_10` and
+    `erdos_394.variants.factorial_gap_conjecture` — as the propositions `Erdos394.factorial_gap_10`
+    and `Erdos394.factorial_gap_conjecture_set` in `Pinned.lean`;
+  * the lemmas `t_eq_of` and `t_one`, with their proofs (`Erdos394Gap/Defs.lean`).
+
+The whole file is kept unchanged, for comparison, as
+`upstream/FormalConjectures-ErdosProblems-394.lean.txt`; `scripts/check_statements.py` compares the
+copies with it and checks its digest.
+
+Modifications: the namespace (where stated above); upstream's `@[category API, AMS 11]` attribute
+lines are not copied; the two statements are recorded as propositions (`def ... : Prop`), not as
+theorems, and upstream's proofs of them (`native_decide`, `sorry`) are not part of this repository;
+`Challenge.lean` states the project's theorems with `sorry`, as the deliberate statement holes of the
+registry's Challenge/Solution comparison, and `Solution.lean` proves them from the backing theorems
+`*_thm` of `Erdos394Gap/Instances.lean`.

@@ -1,0 +1,25 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Erdos394Gap.factorial_gap_ten",
+    "Erdos394Gap.gap_three",
+    "Erdos394Gap.gap_four",
+    "Erdos394Gap.gap_five",
+    "Erdos394Gap.gap_seven",
+    "Erdos394Gap.gap_nine",
+    "Erdos394Gap.gap_ten",
+    "Erdos394Gap.gap_eleven",
+    "Erdos394Gap.gap_twelve",
+    "Erdos394Gap.gap_thirteen",
+    "Erdos394Gap.conjecture_subset",
+    "Erdos394Gap.not_gap_set",
+    "Erdos394Gap.conjecture_set_card",
+    "Erdos394Gap.gapProperty_iff_le_thirteen"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
