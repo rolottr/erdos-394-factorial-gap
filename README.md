@@ -1,4 +1,14 @@
-# The factorial-gap property of Erdős Problem #394: instances up to `n = 13` and the first failures, checked by the Lean kernel
+# The factorial-gap property of Erdős Problem #394: instances up to `n = 13`, the first failures, and the tail structure with infinite congruence families of failures (87 classes modulo 720, density `29 / 240`), checked by the Lean kernel
+
+**Version 0.2.0 (2026-12-22). Preliminary.** The v0.1.0 results are unchanged; version 0.2.0 adds the tail structure, the
+congruence families of failures and their density described below. The Lean proofs pass the mechanical gate (kernel, kernel
+replay, axiom audit) and the comparator. For this version, an anonymous review packet of the frozen sources was read by two
+independent agents of another model family, in two rounds: the proof-blind statement check (of `Challenge.lean` and
+`comparator.json` only) first found the statements a faithful, non-vacuous match and the adversarial blind review found every
+theorem sound while listing local corrections (the classification of one class list, the docstrings, and the hygiene of the
+packet), all made before release; the corrected packet then passed a second statement check (`MATCH / NON-VACUOUS`) and a second
+blind review (`NO OBJECTION FOUND`), which reproduced the packet's Gate-0 receipt byte for byte. Copies of the four reports are
+in `docs/reviews/`. No human mathematician has reviewed the proofs.
 
 **Version 0.1.0. Preliminary.** Lean 4 and Mathlib `v4.37.0`, Lean's module system. The proofs were written by an
 AI agent and checked by machines; **no human has read the proofs**. What was done: every theorem was accepted by the
@@ -15,6 +25,49 @@ infinitude question is open, and this repository does not answer it.** What it d
 alone, that the property holds for $n = 3, 4, 5, 7, 9, 10, 11, 12, 13$, that it fails for $n = 6, 8, 14, 15, 16, 17$,
 that it holds for exactly the listed values among all $n \le 13$, and that the set of the conjecture has at least
 seven elements.
+
+## Version 0.2.0: the tail of `t k (n!)`, for every `n`
+
+For `1 ≤ j < n` put `Q s n = (n+1)(n+2)⋯(n+s)` and let `S j n` be the least `s` with `(j + s)! ∣ Q s n`. The
+product identity `(j + s)! · (j+1+s)(j+2+s)⋯(n+s) = n! · Q s n` gives, for **every** `n`:
+
+* **Tail formula** (`t_tail_formula`): `t (n - j) (n!) = j + 1 + S j n`. Near the end of the row, the values of
+  `t k (n!)` depend on `n` through congruences only. In particular `t (n - 1) (n!) = 2` (`t_top_two`).
+* **Strict decrease** (`t_strict_decrease`): `t (k+1) (n!) + 1 ≤ t k (n!)` for `1 ≤ k`, `k + 1 < n`. The
+  factorial-gap property asks for a drop of at least `2`; **the failures are exactly the places where the drop is
+  `1`**: the property holds iff `S j n < S (j+1) n` for all `2 ≤ j`, `j + 2 ≤ n` (`gap_iff_S_strict`), and it fails at
+  `k = n - j` iff `S j n = S (j+1) n` (`fails_iff_S_eq`). It forces `2 j ≤ t (n - j) (n!)` (`two_mul_le_t`).
+* **Exact values on positive-density sets**: for `5 ≤ n`, `t (n - 2) (n!) = 4` iff `n ≡ 5 [MOD 6]`, and
+  `t (n - 2) (n!) = 5` iff `n % 24 ∈ {7, 14, 22}` (`t_sub_two_eq_four_iff`, `t_sub_two_eq_five_iff`).
+* **Infinite congruence families of failures** (`fails_mod_24`, `fails_mod_120`, `fails_mod_720_two`), each with its
+  values (`t_values_mod_24`, …):
+
+  | `n` modulo | classes | failure at | values |
+  |---|---|---|---|
+  | 24 | 23 | `k = n - 2` | `t (n-2) (n!) = 4`, `t (n-3) (n!) = 5` |
+  | 120 | 14, 38, 79, 94, 103, 118 | `k = n - 2` | 5, 6 |
+  | 720 | 69, 78, 87, 133, 159, 213, 222, 277, 303, 349, 357, 429, 447, 493, 519, 573, 637, 654, 663, 709, 717 | `k = n - 2` | 6, 7 |
+
+  Each list is the complete list for its `(j, s)`. The classes are transferred from the representative by one lemma
+  (`Q s n` depends on `n` modulo `(j + s + 1)!`); the arithmetic at the representatives is decided by the kernel.
+  A fourth list adds no family: for `n % 720 ∈ {79, 223, 494, 574, 638, 718}` the classes are those of the second
+  family (reduced modulo 120: 79, 103, 14, 94, 38, 118), and three consecutive values differ by exactly `1`:
+  `t (n-2) (n!) = 5`, `t (n-3) (n!) = 6`, `t (n-4) (n!) = 7` (`t_values_mod_720_three`).
+* **Density** (`many_failures_below_87`, `failures_density_29_240`, `failures_infinite`): the three families are
+  disjoint as classes modulo 720 (30 + 36 + 21 = 87, a computation of the kernel), so below every `x` there are at
+  least `87 * (x / 720)` naturals without the property. The failures have lower density at least `87 / 720 = 29 / 240`
+  (below every `x` a set `F` of failures with `29 * x ≤ 240 * F.card + 29 * 719`), the set of the conjecture has upper
+  density at most `211 / 240`, and the failures form an infinite set. The weaker bound `x / 24` is kept as
+  `many_failures_below`. `Erdos394Gap/Bridge.lean` states these with the upstream `t` and the upstream set.
+
+All of this is proved from the definition of `t` (the upstream `sInf`) through the upstream API lemma `t_eq_of`, with
+no computation beyond `omega`, `ring` and kernel-decided arithmetic at the class representatives; each new module
+builds in a few seconds. The v0.1.0 instance proofs are unchanged.
+
+**What the computation shows beyond the theorems** (scripts kept outside this repository, not formalised): the property does not fail for
+all large `n` at small first-passage levels — `n = 40, 41, 43, 58, 59` pass every level below `s = 4·10^8`
+(`n = 34` fails at `s = 182 058 986`), so no finite congruence covering disproves the conjecture; about 6 % of the
+`n ≤ 3000` pass every level below `10^6`. Whether any `n ≥ 18` satisfies the property is open.
 
 ## The problem
 
@@ -44,8 +97,8 @@ research-solved declarations that depend on `native_decide` axioms.
 
 All in the namespace `Erdos394Gap`, where `t` is the upstream definition restated verbatim (`Erdos394Gap/Defs.lean`).
 Write `GapProperty n` for `∀ k, 2 ≤ k → k < n → t k (n !) < t (k - 1) (n !) - 1`, the body of the set in the
-upstream conjecture. The fourteen compared theorems are stated in `Challenge.lean` (Mathlib only, each with a
-deliberate `sorry`) and declared in `Solution.lean`:
+upstream conjecture. The thirty-one compared theorems are stated in `Challenge.lean` (Mathlib only, each with a
+deliberate `sorry`) and declared in `Solution.lean`. The fourteen of version 0.1.0:
 
 | Theorem | Statement |
 |---|---|
@@ -56,8 +109,14 @@ deliberate `sorry`) and declared in `Solution.lean`:
 | `not_gap_set` | `¬ GapProperty n` for `n ∈ {6, 8, 14, 15, 16, 17}` |
 | `gapProperty_iff_le_thirteen` | for every `n ≤ 13`: `GapProperty n ↔ n ∈ {0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 12, 13}` |
 
-A fifteenth public theorem, `gapProperty_def` (`GapProperty n ↔ n ∈ {n | ∀ k, 2 ≤ k → k < n → t k (n !) < t (k - 1) (n !) - 1}`,
-by `Iff.rfl`), ties the abbreviation to the set-builder of the upstream statement.
+A further public theorem of the proof modules, `gapProperty_def` (`GapProperty n ↔ n ∈ {n | ∀ k, 2 ≤ k → k < n → t k (n !) < t (k - 1) (n !) - 1}`,
+by `Iff.rfl`), not one of the compared theorems, ties the abbreviation to the set-builder of the upstream statement.
+
+The seventeen of version 0.2.0: `t_top_two`, `t_tail_formula`, `t_strict_decrease`, `gap_iff_S_strict`,
+`fails_iff_S_eq`, `two_mul_le_t`, `t_sub_two_eq_four_iff`, `t_sub_two_eq_five_iff`, `fails_mod_24`, `t_values_mod_24`,
+`fails_mod_120`, `fails_mod_720_two`, `t_values_mod_720_three`, `failures_infinite`, `many_failures_below`,
+`many_failures_below_87`, `failures_density_29_240`. Their statements are those of the first section, written out in
+`Challenge.lean` over `Q` and `S` as well.
 
 **Statement fidelity.** `Erdos394Gap.t` is the upstream `t`: `Erdos394Gap/Bridge.lean` proves
 `Erdos394Gap.t k n = Erdos394.t k n` by `rfl`, where `Erdos394.t` is the verbatim copy in `Pinned.lean`. In the same
@@ -111,7 +170,7 @@ The values behind the theorems, $t_k(n!)$ for $k = 2, \dots, n - 1$:
   some point on. The Python table (not formalised) also shows a failure at $n = 18$, at $k = 6$.
 
 **No `set_option`, no `native_decide`, no `sorry`** occurs anywhere in the proof modules, `Pinned.lean`, `Solution.lean`
-or `Erdos394Gap/Bridge.lean`; the only `sorry`s of the repository are the fourteen deliberate statement holes of
+or `Erdos394Gap/Bridge.lean`; the only `sorry`s of the repository are the thirty-one deliberate statement holes of
 `Challenge.lean`. Every theorem compiles under the default `maxRecDepth` (512) and `maxHeartbeats` (200000), and so does
 the `leanchecker` replay. Every theorem of the repository depends only on `propext`, `Classical.choice` and `Quot.sound`.
 
@@ -122,6 +181,7 @@ the `leanchecker` replay. Every theorem of the repository depends only on `prope
 | `factorial_gap_ten` | lean | upstream-kernel-checked | independent-confirmation |
 | `conjecture_subset`, `conjecture_set_card` | lean | upstream-range | original-unclaimed |
 | `gap_three` … `gap_thirteen`, `not_gap_set`, `gapProperty_iff_le_thirteen` | lean | own-formulation | original-unclaimed |
+| the tail structure, the families and the density bounds (v0.2.0) | lean | own-formulation | original-unclaimed |
 
 Labels are defined in [docs/method/02-verification-and-evidence.md](https://github.com/rolottr/mining-science-erdos-swarm/blob/52f9f663bed66cb3d7efa7071c14f61978712802/docs/method/02-verification-and-evidence.md)
 of the toolkit this repository was produced with. `independent-confirmation`: the instance $n = 10$ was claimed by
@@ -138,8 +198,9 @@ evidence for the *choice* of values only.
 
 - **The conjecture stays open.** Nothing here is about infinitely many `n`: `Erdos394.erdos_394.variants.factorial_gap_conjecture`
   is neither proved nor refuted, and nothing here says whether its set is finite or infinite.
-- **Nothing about any `n > 17`.** The Python table runs to `n = 24` but is incomplete for `n \ge 18`; its `n = 18`
-  failure is not formalised.
+- **No individual `n ≥ 18` outside the listed classes.** Every `n` in the classes above fails; whether any other given
+  `n ≥ 18` has the property is not decided here. The Python table runs to `n = 24` but is incomplete for `n \ge 18`; its
+  `n = 18` failure is not formalised.
 - **The failing rows are only partly formalised:** the two witness values per failing `n`, as listed above.
 - **Nothing about the other questions of problem #394** (the sums of $t_2$ and $t_k$, the Hall conjecture, the
   behaviour of $t_{n-3}(n!)$), which have other work listed under Prior work.
@@ -208,13 +269,14 @@ It checks, in this order: that `Erdos394Gap/Raw*.lean`, `Erdos394Gap/Failures.le
 regenerate byte for byte from `checks/table_n24.json` (`checks/e394_gen_lean.py`); the self-test of the check-first
 script `checks/erdos394_factorial_gap.py` (four planted violations must be reported, the untouched claims must pass);
 that `Challenge.lean`, `Solution.lean`, `Pinned.lean` and `Erdos394Gap/Bridge.lean` say what the project files and the
-upstream file say (`scripts/check_statements.py`, six negative controls, the upstream file fetched and compared byte
-for byte with the kept copy); that `Challenge.lean` elaborates with exactly fourteen `sorry` and nothing else; that
+upstream file say (`scripts/check_statements.py`, eleven negative controls, the upstream file fetched and compared byte
+for byte with the kept copy); that `Challenge.lean` elaborates with exactly as many `sorry` as `comparator.json` names
+theorems (thirty-one) and nothing else; that
 every module builds with no diagnostic; the Lean gate (`scripts/lean_gate.py`): a source scan as a pre-filter, the
 pinned packages at their revisions, a kernel replay of every module by the toolchain's own `leanchecker` (no
 `leanchecker` is a failure), and an out-of-band axiom audit of every theorem of the repository
 (`scripts/lean/GateAudit.lean` loads the built modules as data and walks what each theorem uses); and that
-`comparator.json` names exactly the fourteen public theorems of `Solution.lean`. It does not check that the upstream
+`comparator.json` names exactly the thirty-one public theorems of `Solution.lean`. It does not check that the upstream
 statement says what the problem means. `verify.sh` and the gate are part of this repository; a reader who does not want
 to trust the author runs them with their own copy of the tools.
 
@@ -234,19 +296,23 @@ python3 checks/erdos394_factorial_gap.py --nmax 17 --limit 3000000 --combo-cap 3
 
 | Path | Role |
 |---|---|
-| `Challenge.lean` | The fourteen compared theorems, each with a `sorry`, over `t` and `GapProperty` copied word for word; Mathlib only |
-| `Solution.lean` | The fourteen public theorems, each proved from its backing theorem `*_thm` of `Erdos394Gap/Instances.lean` |
+| `Challenge.lean` | The thirty-one compared theorems, each with a `sorry`, over `t`, `GapProperty`, `Q` and `S` copied word for word; Mathlib only |
+| `Solution.lean` | The thirty-one public theorems, each proved from its backing theorem `*_thm` of `Erdos394Gap/Instances.lean` or `Erdos394Gap/Structure.lean` |
 | `Pinned.lean` | The upstream `t` (verbatim, under the upstream namespace `Erdos394`) and the two upstream statements as propositions |
 | `Erdos394Gap/Defs.lean` | The upstream `t`, `t_eq_of`, `t_one`, verbatim, in the namespace `Erdos394Gap` |
 | `Erdos394Gap/Residue.lean` | `goodResidues`, `mem_goodResidues`, `prod_mod_modEq`, `lohi_split`, `no_dvd_of_residues` |
 | `Erdos394Gap/RawThree.lean` … `Erdos394Gap/RawThirteen.lean` | Generated: the values of the nine holding rows and `gap_raw_*` |
 | `Erdos394Gap/Failures.lean` | Generated: the twelve witness values and `not_gap_six` … `not_gap_seventeen` |
 | `Erdos394Gap/Instances.lean` | Generated: `GapProperty`, `gapProperty_def`, and the fourteen backing theorems `*_thm` |
-| `Erdos394Gap/Bridge.lean` | `defs_agree`, `matches_upstream`, `conjecture_set_agree` (kernel-checked against `Pinned.lean`) |
+| `Erdos394Gap/Tail.lean`, `Erdos394Gap/Families.lean`, `Erdos394Gap/Density.lean` | Hand-written (v0.2.0): `Q`, `S`, the tail formula, the congruence families, the 87 classes and the density bounds, from the definition of `t` |
+| `Erdos394Gap/Structure.lean` | The seventeen public theorems of v0.2.0 with `GapProperty`, under their `*_thm` backing names |
+| `Erdos394Gap/Bridge.lean` | `defs_agree`, `matches_upstream`, `conjecture_set_agree`, and the results of v0.2.0 with the upstream `t` and the upstream set (kernel-checked against `Pinned.lean`) |
 | `checks/` | `erdos394_factorial_gap.py` (check-first script), `e394_gen_lean.py` (generator), `table_n24.json` |
 | `scripts/` | `check_statements.py`, `theorem_names.py`, `lean_gate.py`, `leanlex.py`, `lean/GateAudit.lean` |
 | `upstream/FormalConjectures-ErdosProblems-394.lean.txt` | The pinned upstream file, unchanged (data for `scripts/check_statements.py`) |
 | `records/packet-v4.34.1/` | Gate logs of the frozen proof sources under the upstream package's toolchain |
+| `docs/reviews/` | Copies of the four independent reviews of version 0.2.0 (statement checks and blind reviews, two rounds), with local paths and work identifiers removed |
+| `SHA256SUMS` | SHA-256 of every file of the repository |
 | `comparator.json`, `formalization.yaml` | Registry comparison configuration and metadata |
 
 ## Changes from the frozen proof sources
@@ -260,6 +326,8 @@ under their `*_thm` backing names (declared with their public names in `Solution
 its module docstring, and the two `open` lines of `Defs.lean` in place of `open scoped Nat` (so that `Challenge.lean`,
 `Solution.lean` and `Instances.lean` state the theorems in the same context); `Defs.lean` has one corrected sentence in
 its module docstring. No statement and no proof step changed. The bridge to the compiled upstream package is replaced by the in-tree bridge against `Pinned.lean`.
+The modules `Tail.lean`, `Families.lean`, `Density.lean` and `Structure.lean`, and the theorems of `Bridge.lean` beyond the
+three bridges, are new in version 0.2.0.
 
 ## AI involvement
 
@@ -268,10 +336,16 @@ its module docstring. No statement and no proof step changed. The bridge to the 
 - **Independent checks by a second model family (Gemini):** a proof-blind statement check of the frozen sources
   (verdict `READY`) and a blind adversarial review of the frozen packet (verdict `NO OBJECTION FOUND`), both dated
   2026-12-22, neither by the agent that wrote the proofs.
+- **Checks of version 0.2.0, by a second model family (Gemini), neither by the agent that wrote the proofs:** a
+  proof-blind statement check (first round on the statements: `MATCH / NON-VACUOUS`, with remarks on the docstrings
+  and on one class list) and a blind adversarial review of the frozen anonymous packet (first round: `NO OBJECTION` on
+  the mathematics and the kernel evidence, `LOCAL CORRECTIONS NEEDED` on the packet). After the corrections, a second
+  statement check of all 31 statements (`MATCH / NON-VACUOUS`) and a second blind review (`NO OBJECTION FOUND`, with
+  the packet's Gate-0 receipt reproduced byte for byte). All dated 2026-12-22; copies in `docs/reviews/`.
 - **Port and packaging:** the port to `v4.37.0`, the Challenge/Solution pair, `Pinned.lean`, `Erdos394Gap/Bridge.lean`,
   `scripts/check_statements.py`, `scripts/theorem_names.py`, `verify.sh`, the workflows and this README were written
   by an AI agent (GLM 5.4) and checked by the same mechanical gate; no separate agent statement check was made of
-  them.
+  them, nor of the metadata of version 0.2.0 (this README, `formalization.yaml`, the workflows).
 - **Human checks:** none of the proofs. The author reviewed the claims and the records and decided on publication.
   The kernel checks, not the agents, are what the results rest on.
 

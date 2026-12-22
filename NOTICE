@@ -37,3 +37,9 @@ theorems, and upstream's proofs of them (`native_decide`, `sorry`) are not part 
 `Challenge.lean` states the project's theorems with `sorry`, as the deliberate statement holes of the
 registry's Challenge/Solution comparison, and `Solution.lean` proves them from the backing theorems
 `*_thm` of `Erdos394Gap/Instances.lean`.
+
+Version 0.2.0 (2026-12-22) adds the modules Erdos394Gap/Tail.lean, Families.lean, Density.lean and
+Structure.lean (the tail formula, the strict decrease, the criterion in terms of S, the exact values of
+t (n - 2) (n!) on two sets, the congruence families and the density of failures), the corresponding
+public theorems in Challenge.lean and Solution.lean, and the bridge theorems of Erdos394Gap/Bridge.lean.
+They restate nothing further from the upstream file; the upstream copies above are unchanged.

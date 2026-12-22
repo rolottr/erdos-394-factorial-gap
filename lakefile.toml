@@ -1,5 +1,5 @@
 name = "erdos394gap"
-version = "0.1.0"
+version = "0.2.0"
 defaultTargets = ["Pinned", "Erdos394Gap.Instances", "Erdos394Gap.Bridge", "Challenge", "Solution"]
 
 [[require]]

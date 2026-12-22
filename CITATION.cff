@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
-title: "The Factorial-Gap Property of Erdős Problem #394: Instances up to n = 13 and the First Failures, Checked by the Lean Kernel"
+title: "The Factorial-Gap Property of Erdős Problem #394: Instances up to n = 13, the First Failures, and the Tail Structure with Infinite Families of Failures (87 Classes modulo 720, Density 29/240), Checked by the Lean Kernel"
 type: software
-version: "0.1.0"
+version: "0.2.0"
 date-released: "2026-12-22"
 license: "Apache-2.0"
 repository-code: "https://github.com/rolottr/erdos-394-factorial-gap"
@@ -20,7 +20,12 @@ abstract: >-
   erdos_394.variants.factorial_gap_10 of google-deepmind/formal-conjectures (commit
   2b2948b71928c7ed08fd6f32622d83f8379fc77b) by the kernel alone, without native_decide or set_option.
   The set of the conjecture erdos_394.variants.factorial_gap_conjecture is shown to have at least
-  seven elements. Whether it is infinite remains open.
+  seven elements. Version 0.2.0 adds, for every n, the tail formula t_{n-j}(n!) = j + 1 + S(j, n)
+  (the values near the end of the row depend on n through congruences only), the exact criterion
+  for the property in terms of S, and infinite congruence families of failures: three families
+  covering 87 residue classes modulo 720, so that at least 29 of every 240 integers fail (a
+  lower density of 29/240, proved in Lean). Whether infinitely many n satisfy the property
+  remains open.
 keywords:
   - Erdős problems
   - Erdős #394

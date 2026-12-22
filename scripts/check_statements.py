@@ -14,10 +14,11 @@ Erdos394Gap/Bridge.lean. What this script adds is that the text compared is the 
      `erdos_394.variants.factorial_gap_conjecture` verbatim;
   3. Erdos394Gap/Defs.lean holds the upstream `t`, `t_eq_of` and `t_one` verbatim (upstream's
      `@[category ...]` lines excepted);
-  4. Challenge.lean copies `t` from Defs.lean and `GapProperty` from Instances.lean word for word, and
-     states the fourteen compared theorems exactly as Solution.lean states them and as the backing
-     theorems `*_thm` of Instances.lean state them;
-  5. comparator.json names exactly those fourteen public theorems.
+  4. Challenge.lean copies `t` from Defs.lean, `GapProperty` from Instances.lean and (v0.2.0) `Q`, `S`
+     from Erdos394Gap/Tail.lean word for word, and states the compared theorems exactly as Solution.lean
+     states them and as the backing theorems `*_thm` of Instances.lean (v0.1.0) and Structure.lean
+     (v0.2.0) state them;
+  5. comparator.json names exactly those public theorems.
 
 Negative controls at the end show that the comparison fails on a changed statement, a missing statement,
 a changed definition, a Solution that differs from the Challenge, a changed upstream copy and a changed
@@ -39,15 +40,28 @@ UPSTREAM_SHA256 = "a97ef5f128a81e3e55f39a367bcff2f0c7fcbbb22f7418f085bf675815a6a
 UPSTREAM_URL = ("https://raw.githubusercontent.com/google-deepmind/formal-conjectures/%s/"
                 "FormalConjectures/ErdosProblems/394.lean" % UPSTREAM_COMMIT)
 KEPT_UPSTREAM = "upstream/FormalConjectures-ErdosProblems-394.lean.txt"
-PUBLIC = ["factorial_gap_ten", "gap_three", "gap_four", "gap_five", "gap_seven", "gap_nine", "gap_ten",
-          "gap_eleven", "gap_twelve", "gap_thirteen", "conjecture_subset", "not_gap_set",
-          "conjecture_set_card", "gapProperty_iff_le_thirteen"]
+PUBLIC_V01 = ["factorial_gap_ten", "gap_three", "gap_four", "gap_five", "gap_seven", "gap_nine", "gap_ten",
+              "gap_eleven", "gap_twelve", "gap_thirteen", "conjecture_subset", "not_gap_set",
+              "conjecture_set_card", "gapProperty_iff_le_thirteen"]
+# v0.2.0: the tail structure, the congruence families and their density; backing theorems `*_thm` in
+# Structure.lean (fails_mod_720_three, subsumed by fails_mod_120 as stated, is not among them)
+PUBLIC_V02 = ["t_top_two", "t_tail_formula", "t_strict_decrease", "gap_iff_S_strict", "fails_iff_S_eq",
+              "two_mul_le_t", "t_sub_two_eq_four_iff", "t_sub_two_eq_five_iff", "fails_mod_24",
+              "t_values_mod_24", "fails_mod_120", "fails_mod_720_two", "t_values_mod_720_three",
+              "failures_infinite", "many_failures_below", "many_failures_below_87", "failures_density_29_240"]
+PUBLIC = PUBLIC_V01 + PUBLIC_V02
 T_BLOCK = (r"/--\nLet \$t_k\(n\)\$ denote the least \$m\$ such that \$n\\mid m\(m\+1\)\(m\+2\)\\cdots \(m\+k-1\)\.\$\n-/\n"
            r"noncomputable def t \(k n : ℕ\) : ℕ :=\n  sInf \{ m : ℕ \| 0 < m ∧ n ∣ ∏ i ∈ range k, \(m \+ i\) \}")
 GAP_BLOCK = (r"/-- The property of `n` that `Erdos394\.erdos_394\.variants\.factorial_gap_conjecture` asserts for\n"
              r"infinitely many `n`\. -/\n"
              r"def GapProperty \(n : ℕ\) : Prop :=\n"
              r"  ∀ k, 2 ≤ k → k < n → t k \(n !\) < t \(k - 1\) \(n !\) - 1")
+Q_BLOCK = (r"/-- `Q s n = \(n\+1\)\(n\+2\) ⋯ \(n\+s\)`: the `s` integers after `n`\. -/\n"
+           r"def Q \(s n : ℕ\) : ℕ := ∏ i ∈ range s, \(n \+ 1 \+ i\)")
+S_BLOCK = (r"/-- \*\*The tail formula\.\*\* For `1 ≤ j < n`, `t \(n - j\) \(n!\) = j \+ 1 \+ S j n`, where `S j n` is the least\n"
+           r"`s` with `\(j \+ s\)! ∣ Q s n`: at `k = n - j` the value of `t k \(n!\)` is `n - k \+ 1` plus a shift that\n"
+           r"depends on `n` through congruences only\. -/\n"
+           r"noncomputable def S \(j n : ℕ\) : ℕ := sInf \{ s : ℕ \| \(j \+ s\)! ∣ Q s n \}")
 OPENS = ["open Nat Filter Finset", "open scoped Asymptotics Topology Nat"]   # the upstream `open`s
 
 
@@ -106,7 +120,7 @@ def must(cond, message):
 
 
 def check(challenge_text, solution_text, pinned_text, upstream_text, notice_text, comparator_json,
-          defs_text, instances_text, root=ROOT):
+          defs_text, instances_text, structure_text, tail_text, root=ROOT):
     msgs = []
     # 1. the upstream copy
     must(hashlib.sha256(upstream_text.encode("utf-8")).hexdigest() == UPSTREAM_SHA256,
@@ -151,26 +165,40 @@ def check(challenge_text, solution_text, pinned_text, upstream_text, notice_text
     for o in ("open Nat Finset", "open scoped Asymptotics Topology Nat"):
         must(re.search(r"(?m)^" + re.escape(o) + r"\s*$", defs_text) and re.search(r"(?m)^" + re.escape(o) + r"\s*$", challenge_text),
              "Challenge.lean does not have the `open` line `%s` of Defs.lean" % o)
-    msgs.append("PASS: Challenge.lean copies `t` (Defs.lean) and `GapProperty` (Instances.lean) word for word, with the same `open`s")
+    msgs.append("PASS: Challenge.lean copies `t` (Defs.lean) and `GapProperty` (Instances.lean) word for word, with the same "
+          "`open`s; its theorems are compared below with Solution.lean and the backing theorems of Instances.lean and "
+          "Structure.lean")
+    # v0.2.0: the definitions `Q` and `S` of Tail.lean, word for word (docstrings included)
+    for blk, nm in ((Q_BLOCK, "Q"), (S_BLOCK, "S")):
+        must(re.search(blk, challenge_text, re.S) and re.search(blk, tail_text, re.S),
+             "Challenge.lean: `%s` (with its docstring) is not the `%s` of Erdos394Gap/Tail.lean" % (nm, nm))
+    msgs.append("PASS: Challenge.lean copies `Q` and `S` (Erdos394Gap/Tail.lean) word for word")
     c = {m.group(1): norm(m.group(2)) for m in
          re.finditer(r"(?m)^theorem (\w+) (.*?):= by\n  sorry$", challenge_text, re.S)}
     s = {m.group(1): norm(m.group(2)) for m in
          re.finditer(r"(?m)^theorem (\w+) (.*?) :=", solution_text, re.S)}
+    # outside comments: an unclosed comment would hide declarations from Lean while leaving the text intact
+    for label, text in (("Challenge.lean", challenge_text), ("Solution.lean", solution_text)):
+        n_code = len(re.findall(r"(?m)^theorem\s", code(text)))
+        must(n_code == len(PUBLIC), "%s has %d theorems outside comments, not %d" % (label, n_code, len(PUBLIC)))
     must(sorted(c) == sorted(PUBLIC), "Challenge.lean states %s" % sorted(c))
     must(sorted(s) == sorted(PUBLIC), "Solution.lean proves %s" % sorted(s))
     for name in PUBLIC:
-        b = theorem_stmt(instances_text, name + "_thm")
+        backing = instances_text if name in PUBLIC_V01 else structure_text
+        b = theorem_stmt(backing, name + "_thm")
         must(c[name] == s[name] == b, "the statement of %s differs between Challenge.lean, Solution.lean and %s_thm" % (name, name))
         must(re.search(r"(?m)^theorem " + re.escape(name) + r"(.*?) :=\n  " + re.escape(name) + r"_thm\b", solution_text, re.S),
              "Solution.lean: %s is not proved by %s_thm" % (name, name))
-    must(len(re.findall(r"(?m)^theorem\s", code(instances_text))) == len(PUBLIC) + 1,   # the fourteen *_thm and gapProperty_def
+    must(len(re.findall(r"(?m)^theorem\s", code(instances_text))) == len(PUBLIC_V01) + 1,   # the *_thm and gapProperty_def
          "Instances.lean declares an unexpected number of theorems")
-    msgs.append("PASS: the %d statements are identical in Challenge.lean, Solution.lean and the backing theorems of Instances.lean"
-          % len(PUBLIC))
+    must(len(re.findall(r"(?m)^theorem\s", code(structure_text))) == len(PUBLIC_V02) + 1,   # the *_thm and top_two
+         "Structure.lean declares an unexpected number of theorems")
+    msgs.append("PASS: the %d statements are identical in Challenge.lean, Solution.lean and the backing theorems of "
+          "Instances.lean and Structure.lean" % len(PUBLIC))
 
     # 5. comparator.json, Bridge.lean
     names = comparator_json["theorem_names"]
-    must(names == ["Erdos394Gap." + n for n in PUBLIC], "comparator.json does not name the fourteen public theorems")
+    must(names == ["Erdos394Gap." + n for n in PUBLIC], "comparator.json does not name the %d public theorems" % len(PUBLIC))
     must(comparator_json["challenge_module"] == "Challenge" and comparator_json["solution_module"] == "Solution",
          "comparator.json: unexpected module names")
     bridge = code((root / "Erdos394Gap" / "Bridge.lean").read_text(encoding="utf-8"))
@@ -181,7 +209,12 @@ def check(challenge_text, solution_text, pinned_text, upstream_text, notice_text
     must(re.search(r"theorem conjecture_set_agree : Erdos394\.factorial_gap_conjecture_set =\s*\{ n : ℕ \| ∀ k, 2 ≤ k → k < n → "
                   r"Erdos394Gap\.t k \(n !\) < Erdos394Gap\.t \(k - 1\) \(n !\) - 1 \} := rfl", bridge),
          "Erdos394Gap/Bridge.lean: `conjecture_set_agree ... := rfl` not found")
-    msgs.append("PASS: comparator.json names the fourteen public theorems; Erdos394Gap/Bridge.lean bridges to Pinned.lean as described")
+    for pat in (r"theorem conjecture_set_avoids_mod_24 : ∀ n, n % 24 = 23 →\s*n ∉ Erdos394\.factorial_gap_conjecture_set :=\s*Erdos394Gap\.fails_cls_24",
+                r"theorem conjecture_set_complement_infinite :\s*\{n : ℕ \| n ∉ Erdos394\.factorial_gap_conjecture_set\}\.Infinite :=\s*Erdos394Gap\.failures_set_infinite",
+                r"theorem conjecture_set_many_below_87 \(x : ℕ\) : ∃ F : Finset ℕ, F ⊆ Finset\.range x ∧ 87 \* \(x / 720\) ≤ F\.card ∧\s*"
+                r"∀ n ∈ F, n ∉ Erdos394\.factorial_gap_conjecture_set :=\s*Erdos394Gap\.failures_set_many_below_87 x"):
+        must(re.search(pat, bridge), "Erdos394Gap/Bridge.lean: a v0.2.0 bridge theorem is not as described: %s" % pat[:60])
+    msgs.append("PASS: comparator.json names the %d public theorems; Erdos394Gap/Bridge.lean bridges to Pinned.lean as described" % len(PUBLIC))
     return msgs
 
 
@@ -189,7 +222,8 @@ def load(root=ROOT):
     rd = lambda p: (root / p).read_text(encoding="utf-8")
     return dict(challenge_text=rd("Challenge.lean"), solution_text=rd("Solution.lean"), pinned_text=rd("Pinned.lean"),
                 upstream_text=rd(KEPT_UPSTREAM), notice_text=rd("NOTICE"), comparator_json=json.loads(rd("comparator.json")),
-                defs_text=rd("Erdos394Gap/Defs.lean"), instances_text=rd("Erdos394Gap/Instances.lean"), root=root)
+                defs_text=rd("Erdos394Gap/Defs.lean"), instances_text=rd("Erdos394Gap/Instances.lean"),
+                structure_text=rd("Erdos394Gap/Structure.lean"), tail_text=rd("Erdos394Gap/Tail.lean"), root=root)
 
 
 def main():
@@ -219,6 +253,17 @@ def main():
          lambda t: t.replace("3628800", "3628801", 1)),
         ("a changed Pinned.lean (2 ≤ k -> 1 ≤ k in factorial_gap_10)", "pinned_text",
          lambda t: t.replace("∀ (k : ℕ), 2 ≤ k → k < 10 →", "∀ (k : ℕ), 1 ≤ k → k < 10 →", 1)),
+        ("a changed v0.2.0 statement (fails_mod_24: class 23 -> 22)", "challenge_text",
+         lambda t: t.replace("theorem fails_mod_24 : ∀ n, n % 24 = 23 →", "theorem fails_mod_24 : ∀ n, n % 24 = 22 →", 1)),
+        ("a changed v0.2.0 definition (S: least s -> least s + 1)", "challenge_text",
+         lambda t: t.replace("noncomputable def S (j n : ℕ) : ℕ := sInf { s : ℕ | (j + s)! ∣ Q s n }", "noncomputable def S (j n : ℕ) : ℕ := sInf { s : ℕ | (j + s)! ∣ Q (s + 1) n }", 1)),
+        ("a changed statement (many_failures_below_87: 87 -> 86)", "challenge_text",
+         lambda t: t.replace("∧ 87 * (x / 720) ≤ F.card", "∧ 86 * (x / 720) ≤ F.card", 1)),
+        ("a changed statement (t_values_mod_720_three: 7 -> 8)", "challenge_text",
+         lambda t: t.replace("t (n - 2) (n !) = 5 ∧ t (n - 3) (n !) = 6 ∧ t (n - 4) (n !) = 7 := by",
+                             "t (n - 2) (n !) = 5 ∧ t (n - 3) (n !) = 6 ∧ t (n - 4) (n !) = 8 := by", 1)),
+        ("a dropped v0.2.0 statement (t_values_mod_24)", "challenge_text",
+         lambda t: re.sub(r"/-- The statement of `t_values_mod_24_thm`.*?theorem t_values_mod_24 .*?:= by\n  sorry\n\n", "", t, flags=re.S)),
     ]
     for label, key, mutate in controls:
         kw2 = dict(kw)

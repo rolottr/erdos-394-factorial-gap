@@ -5,7 +5,7 @@
 # What it checks: that the generated proof modules reproduce byte for byte from the two-method table
 # (checks/); the negative-control self-test of the check-first script; that Challenge.lean, Solution.lean,
 # Pinned.lean and Erdos394Gap/Bridge.lean say what the project files and the upstream file say; that
-# Challenge.lean elaborates with exactly fourteen deliberate `sorry` and nothing else; the build of every
+# Challenge.lean elaborates with exactly the deliberate `sorry` of its compared theorems and nothing else; the build of every
 # module with no diagnostic; and the Lean gate (scripts/lean_gate.py): a source scan as a pre-filter, the
 # pinned packages, a kernel replay of every module with the toolchain's own leanchecker, and an
 # out-of-band axiom audit of every theorem of the repository (scripts/lean/GateAudit.lean loads the built
@@ -53,33 +53,35 @@ if [ ! -d ".lake/packages/mathlib/.lake/build" ]; then
   lake exe cache get || echo "(cache fetch unavailable; building from source)"
 fi
 
-echo "== [4/7] Challenge.lean elaborates with exactly fourteen deliberate sorry warnings and nothing else"
+n_public="$(python3 -I -B -c 'import json; print(len(json.load(open("comparator.json", encoding="utf-8"))["theorem_names"]))')"
+echo "== [4/7] Challenge.lean elaborates with exactly $n_public deliberate sorry warnings and nothing else"
 rc=0
 lake env lean Challenge.lean > "$tmp/challenge.log" 2>&1 || rc=$?
 cat "$tmp/challenge.log"
 [ "$rc" -eq 0 ] || fail "Challenge.lean did not elaborate (exit $rc)"
 n_sorry="$(grep -cE "declaration uses .sorry." "$tmp/challenge.log" || true)"
-[ "$n_sorry" -eq 14 ] || fail "expected 14 sorry warnings in Challenge.lean, found $n_sorry"
+[ "$n_sorry" -eq "$n_public" ] || fail "expected $n_public sorry warnings in Challenge.lean, found $n_sorry"
 if grep -E "error|warning" "$tmp/challenge.log" | grep -Ev "declaration uses .sorry." | grep -q .; then
   fail "unexpected diagnostics in Challenge.lean"
 fi
-echo "PASS: Challenge.lean elaborates with exactly the fourteen statement holes"
+echo "PASS: Challenge.lean elaborates with exactly the $n_public statement holes"
 
-echo "== [5/7] building every module, one at a time, single-threaded (no diagnostic other than the fourteen sorry of Challenge.lean)"
+echo "== [5/7] building every module, one at a time, single-threaded (no diagnostic other than the $n_public sorry of Challenge.lean)"
 : > "$tmp/build.log"
-for mod in Pinned Erdos394Gap.Defs Erdos394Gap.Residue Erdos394Gap.RawThree Erdos394Gap.RawFour \
+for mod in Pinned Erdos394Gap.Defs Erdos394Gap.Residue Erdos394Gap.Tail Erdos394Gap.Families \
+           Erdos394Gap.Density Erdos394Gap.RawThree Erdos394Gap.RawFour \
            Erdos394Gap.RawFive Erdos394Gap.RawSeven Erdos394Gap.RawNine Erdos394Gap.RawTen \
            Erdos394Gap.RawEleven Erdos394Gap.RawTwelve Erdos394Gap.RawThirteen Erdos394Gap.Failures \
-           Erdos394Gap.Instances Solution Erdos394Gap.Bridge Challenge; do
+           Erdos394Gap.Instances Erdos394Gap.Structure Solution Erdos394Gap.Bridge Challenge; do
   echo "   lake build $mod"
   LEAN_NUM_THREADS="$LEAN_NUM_THREADS" lake build "$mod" >> "$tmp/build.log" 2>&1 || { cat "$tmp/build.log"; fail "lake build $mod"; }
 done
 grep -E "^(✔|⚠|⚡|ℹ|✖|error)" "$tmp/build.log" | grep -vE "^ℹ" | tail -n 20 || true
 n_sorry="$(grep -cE "declaration uses .sorry." "$tmp/build.log" || true)"
-[ "$n_sorry" -eq 14 ] || fail "expected exactly 14 sorry warnings in the whole build (all in Challenge.lean), found $n_sorry"
+[ "$n_sorry" -eq "$n_public" ] || fail "expected exactly $n_public sorry warnings in the whole build (all in Challenge.lean), found $n_sorry"
 bad="$(grep -E "^(error|warning):|: error" "$tmp/build.log" | grep -vE "^warning: Challenge\.lean:" || true)"
 [ -z "$bad" ] || { printf '%s\n' "$bad"; fail "unexpected diagnostics in the build"; }
-echo "PASS: every module builds; the only diagnostics are the fourteen sorry of Challenge.lean"
+echo "PASS: every module builds; the only diagnostics are the $n_public sorry of Challenge.lean"
 
 echo "== [6/7] Lean 4 gate: source scan, pinned packages, kernel replay of every module (leanchecker), out-of-band axiom audit of every theorem"
 theorem_args="$(python3 -I -B scripts/theorem_names.py Pinned.lean Erdos394Gap/*.lean Solution.lean | sed 's/^/--theorem /' | tr '\n' ' ')"
@@ -88,7 +90,7 @@ echo "   auditing $n_theorems theorems"
 # shellcheck disable=SC2086
 python3 -B scripts/lean_gate.py --root "$PWD" --module Pinned --module Solution --module Erdos394Gap.Bridge $theorem_args
 
-echo "== [7/7] the public theorems of Solution.lean are the fourteen of comparator.json"
+echo "== [7/7] the public theorems of Solution.lean are the $n_public of comparator.json"
 python3 -I -B - <<'EOF'
 import json, re, sys
 sys.path.insert(0, "scripts")
@@ -96,7 +98,7 @@ from theorem_names import names
 comp = json.load(open("comparator.json", encoding="utf-8"))["theorem_names"]
 sol = names("Solution.lean")
 assert sol == comp, ("Solution.lean declares", sol, "comparator.json names", comp)
-print("PASS: comparator.json names exactly the fourteen public theorems of Solution.lean")
+print("PASS: comparator.json names exactly the %d public theorems of Solution.lean" % len(comp))
 EOF
 
 echo "RESULT: PASS"
