@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 title: "The Factorial-Gap Property of Erdős Problem #394: Instances up to n = 13, the First Failures, and the Tail Structure with Infinite Families of Failures (87 Classes modulo 720, Density 29/240), Checked by the Lean Kernel"
 type: software
-version: "0.2.0"
-date-released: "2026-12-22"
+version: "0.2.1"
+date-released: "2026-12-23"
 license: "Apache-2.0"
 repository-code: "https://github.com/rolottr/erdos-394-factorial-gap"
 authors:

@@ -23,9 +23,10 @@ project:
     k; the property holds exactly when S j n is strictly increasing in j, and fails at k = n - j
     exactly when S j n = S (j+1) n; exact values t (n-2) (n!) = 4 iff n = 5 mod 6 and = 5 iff
     n mod 24 in {7, 14, 22}; infinite congruence families of failures (n = 23 mod 24; six classes
-    mod 120; 21 classes mod 720), disjoint as classes modulo 720 (87 in all, a computation of the
-    kernel); on six classes modulo 720 that are those of the mod-120 family, three consecutive
-    values t (n-2) (n!) = 5, t (n-3) (n!) = 6, t (n-4) (n!) = 7; and that at
+    mod 120, that is 36 classes modulo 720; 21 classes mod 720), disjoint as classes modulo 720
+    (87 in all, a computation of the kernel); on six classes modulo 720 within the mod-120 family
+    (which covers 36 classes modulo 720), three consecutive values t (n-2) (n!) = 5, t (n-3) (n!) =
+    6, t (n-4) (n!) = 7; and that at
     least 87 * (x/720) naturals below x fail, a lower density of 87/720 = 29/240, so the failures
     form an infinite set. Thirty-one theorems are stated for comparison in Challenge.lean and
     declared in Solution.lean. Provenance: the instance n = 10 is due to Erdős, Graham and
@@ -34,7 +35,10 @@ project:
     instances and failures, the classification for n <= 13, the tail structure, the congruence
     families and the density bounds) is first presented in this formalization, as far as the dated
     search recorded in the README found; the record is source-based. Whether the set of the
-    conjecture is finite or infinite remains open; the conjecture is not claimed.
+    conjecture is finite or infinite remains open; the conjecture is not claimed. Version 0.2.1
+    (2026-12-23) changes metadata only: the wording of this description and of the README, as the
+    editorial review of the registry submission of version 0.2.0 asked; no statement, proof,
+    definition or script changed.
   authors:
     - "Nicolas Fernando Martini"
   responsible_maintainers:
@@ -80,9 +84,15 @@ sources:
       The file is the source of the definition t (copied verbatim into Pinned.lean and
       Erdos394Gap/Defs.lean) and of the statements erdos_394.variants.factorial_gap_10 and
       erdos_394.variants.factorial_gap_conjecture (copied verbatim as propositions into Pinned.lean),
-      pinned at commit 2b2948b71928c7ed08fd6f32622d83f8379fc77b (file SHA-256
-      a97ef5f128a81e3e55f39a366bcff2f0c7fcbbb22f7418f085bf675815a6a0c7, identical to the file on the
-      main branch on 2026-12-22); the repository does not depend on the formal-conjectures package.
+      pinned at commit 2b2948b71928c7ed08fd6f32622d83f8379fc77b (a git commit id). The SHA-256 digest of the bytes of that
+      file at that commit (6335 bytes) is
+      a97ef5f128a81e3e55f39a367bcff2f0c7fcbbb22f7418f085bf675815a6a0c7, recomputed on 2026-12-23
+      with curl and shasum from
+      https://raw.githubusercontent.com/google-deepmind/formal-conjectures/2b2948b71928c7ed08fd6f32622d83f8379fc77b/FormalConjectures/ErdosProblems/394.lean
+      (which serves bytes identical to those of the file on the main branch on that date) and
+      equal to the digest of the kept copy upstream/FormalConjectures-ErdosProblems-394.lean.txt;
+      README.md and NOTICE record the same digest. The repository does not depend on the
+      formal-conjectures package.
       Independently proved here: the statement of erdos_394.variants.factorial_gap_10, as
       Erdos394Gap.factorial_gap_ten. The proof upstream trusts compiled code (native_decide); the
       proof here uses none, and Erdos394Gap/Bridge.lean proves in the kernel that the two statements
@@ -235,8 +245,10 @@ automation:
         Erdos394Gap/Bridge.lean with the upstream t; the generated modules of version 0.1.0 are
         unchanged and regenerate byte for byte, and no v0.1.0 statement or proof changed. Every
         .lean file of version 0.2.0 is a file of the corrected anonymous review packet that passed
-        the two independent reviews recorded under review, byte for byte. The kernel checks, not
-        the agents, are what the results rest on.
+        the two independent reviews recorded under review, byte for byte. Version 0.2.1 (2026-12-23)
+        changes metadata only (the README and this file): no .lean file, comparator.json, toolchain,
+        lakefile, manifest or script changed, so the sources shipped are still those of the reviewed
+        packet, byte for byte. The kernel checks, not the agents, are what the results rest on.
       prompting_notes: >-
         The proofs were produced by agents working from the problem statement under the author's
         supervision; the author reviewed the claims and the records, and decided on publication. No
@@ -316,6 +328,16 @@ review:
     generated modules, and Palomar's mechanical preflight with the comparator and two independent
     kernels; no separate agent review was made of the port, of the v0.1.0 packaging files, or of
     the packaging files of version 0.2.0 (README, this file, the workflows).
+    Version 0.2.1 (2026-12-23) is a release of metadata only: every .lean file and comparator.json
+    is byte-identical to version 0.2.0, and the workflows of the repository run the mechanical gate,
+    the comparator and the registry's preflight on its commit. Its four text corrections (the scope
+    of the statement of the README about congruence coverings; the digest of the pinned upstream
+    file, which this file had recorded with one wrong hexadecimal digit while the README, NOTICE,
+    Pinned.lean and scripts/check_statements.py had it right, recomputed and now stated
+    identically in README.md and here; the description of the six classes; and the sentence on
+    infinitely many n) were requested by the editorial review of the registry submission of
+    version 0.2.0 and written by the same agent; no second agent and no human reviewed the
+    corrected text.
     The author reviewed the result and authorized publication. No human expert has reviewed the
     Lean source.
 

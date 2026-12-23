@@ -1,5 +1,16 @@
 # The factorial-gap property of Erdős Problem #394: instances up to `n = 13`, the first failures, and the tail structure with infinite congruence families of failures (87 classes modulo 720, density `29 / 240`), checked by the Lean kernel
 
+**Version 0.2.1 (2026-12-23). Preliminary; metadata only.** Every `.lean` file and `comparator.json` is byte-identical to
+version 0.2.0: no statement, proof, definition or script changed. The release carries the four corrections that the
+editorial review of the registry submission of version 0.2.0 asked for, in `README.md` and `formalization.yaml`, and the
+new version and date in `CITATION.cff`: the conclusion drawn from the computation is limited to the values of `n` and the
+levels that were tested; the digest of the pinned upstream file, which `formalization.yaml` had recorded with one wrong
+hexadecimal digit, was recomputed and is now stated in the same explicit form in `README.md` and `formalization.yaml`;
+the six classes with three consecutive values are described as six classes modulo 720 within the mod-120 family; and the
+sentence on infinitely many `n` says that the question is open. The workflows of this repository run the mechanical gate,
+the comparator and the registry's preflight on the commit of this version. The corrected text was written by the same
+agent and has not been read by a second reviewer.
+
 **Version 0.2.0 (2026-12-22). Preliminary.** The v0.1.0 results are unchanged; version 0.2.0 adds the tail structure, the
 congruence families of failures and their density described below. The Lean proofs pass the mechanical gate (kernel, kernel
 replay, axiom audit) and the comparator. For this version, an anonymous review packet of the frozen sources was read by two
@@ -50,8 +61,9 @@ product identity `(j + s)! · (j+1+s)(j+2+s)⋯(n+s) = n! · Q s n` gives, for *
 
   Each list is the complete list for its `(j, s)`. The classes are transferred from the representative by one lemma
   (`Q s n` depends on `n` modulo `(j + s + 1)!`); the arithmetic at the representatives is decided by the kernel.
-  A fourth list adds no family: for `n % 720 ∈ {79, 223, 494, 574, 638, 718}` the classes are those of the second
-  family (reduced modulo 120: 79, 103, 14, 94, 38, 118), and three consecutive values differ by exactly `1`:
+  A fourth list adds no family: for `n % 720 ∈ {79, 223, 494, 574, 638, 718}`, six classes modulo 720 within the
+  second family (the mod-120 family, which covers 36 classes modulo 720; reduced modulo 120: 79, 103, 14, 94, 38, 118),
+  three consecutive values differ by exactly `1`:
   `t (n-2) (n!) = 5`, `t (n-3) (n!) = 6`, `t (n-4) (n!) = 7` (`t_values_mod_720_three`).
 * **Density** (`many_failures_below_87`, `failures_density_29_240`, `failures_infinite`): the three families are
   disjoint as classes modulo 720 (30 + 36 + 21 = 87, a computation of the kernel), so below every `x` there are at
@@ -64,19 +76,30 @@ All of this is proved from the definition of `t` (the upstream `sInf`) through t
 no computation beyond `omega`, `ring` and kernel-decided arithmetic at the class representatives; each new module
 builds in a few seconds. The v0.1.0 instance proofs are unchanged.
 
-**What the computation shows beyond the theorems** (scripts kept outside this repository, not formalised): the property does not fail for
-all large `n` at small first-passage levels — `n = 40, 41, 43, 58, 59` pass every level below `s = 4·10^8`
-(`n = 34` fails at `s = 182 058 986`), so no finite congruence covering disproves the conjecture; about 6 % of the
-`n ≤ 3000` pass every level below `10^6`. Whether any `n ≥ 18` satisfies the property is open.
+**What the computation shows beyond the theorems** (scripts kept outside this repository, not formalised). For one `n`, the
+search walks the levels `s = 1, 2, …` (each value `S j n` is recorded at its level of first passage) and stops at the first
+level at which it detects a failure; that `n` *passes every level below* `s` means that no failure was found below that
+level. About 6 % of the `n ≤ 3000` pass every level below `10^6`, and `n = 40, 41, 43, 58, 59` pass every level below
+`s = 4·10^8` (`n = 34` fails at `s = 182 058 986`). So for these five values of `n` no failure was found below
+`s = 4·10^8`, and among the `n ≤ 3000` the failures found below `10^6` do not cover every `n`. These are statements about
+the values of `n` and the levels that were tested, and about nothing else. They do not show that no finite congruence
+covering of the failures exists: whether additional residue classes, including classes whose failures would first be
+found at higher levels, could form a finite covering of all large `n`, and so refute the conjecture, remains open.
+Whether any `n ≥ 18` satisfies the property is open.
 
 ## The problem
 
 Upstream statement: `Erdos394.erdos_394.variants.factorial_gap_conjecture` in
 [`FormalConjectures/ErdosProblems/394.lean`](https://github.com/google-deepmind/formal-conjectures/blob/2b2948b71928c7ed08fd6f32622d83f8379fc77b/FormalConjectures/ErdosProblems/394.lean)
-of google-deepmind/formal-conjectures (commit `2b2948b71928c7ed08fd6f32622d83f8379fc77b`; the file is kept
-unchanged in this repository as `upstream/FormalConjectures-ErdosProblems-394.lean.txt`, SHA-256
-`a97ef5f128a81e3e55f39a367bcff2f0c7fcbbb22f7418f085bf675815a6a0c7`, re-checked on 2026-12-22 to be identical to the
-file on the `main` branch of that date):
+of google-deepmind/formal-conjectures, pinned at commit `2b2948b71928c7ed08fd6f32622d83f8379fc77b` (a git commit id). The SHA-256
+digest of the bytes of that file at that commit (6335 bytes) is
+`a97ef5f128a81e3e55f39a367bcff2f0c7fcbbb22f7418f085bf675815a6a0c7`. It was recomputed on 2026-12-23 with
+`curl -sSL` and `shasum -a 256` from
+`https://raw.githubusercontent.com/google-deepmind/formal-conjectures/2b2948b71928c7ed08fd6f32622d83f8379fc77b/FormalConjectures/ErdosProblems/394.lean`,
+which serves bytes identical to those of the file on the `main` branch on that date. The same file is kept unchanged
+in this repository as `upstream/FormalConjectures-ErdosProblems-394.lean.txt` and has the same digest
+(`shasum -a 256 upstream/FormalConjectures-ErdosProblems-394.lean.txt`); `formalization.yaml` and `NOTICE` record the
+same digest:
 
 ```lean
 noncomputable def t (k n : ℕ) : ℕ :=
@@ -196,8 +219,10 @@ evidence for the *choice* of values only.
 
 ## What is not claimed
 
-- **The conjecture stays open.** Nothing here is about infinitely many `n`: `Erdos394.erdos_394.variants.factorial_gap_conjecture`
-  is neither proved nor refuted, and nothing here says whether its set is finite or infinite.
+- **The conjecture stays open.** Whether infinitely many `n` satisfy the factorial-gap property — whether the set of
+  `Erdos394.erdos_394.variants.factorial_gap_conjecture` is infinite — is neither proved nor refuted. What is proved is
+  the opposite statement for the failures: infinitely many `n` fail the property (`failures_infinite`), and no single
+  `n ≥ 18` is proved to have it.
 - **No individual `n ≥ 18` outside the listed classes.** Every `n` in the classes above fails; whether any other given
   `n ≥ 18` has the property is not decided here. The Python table runs to `n = 24` but is incomplete for `n \ge 18`; its
   `n = 18` failure is not formalised.
@@ -346,6 +371,9 @@ three bridges, are new in version 0.2.0.
   `scripts/check_statements.py`, `scripts/theorem_names.py`, `verify.sh`, the workflows and this README were written
   by an AI agent (GLM 5.4) and checked by the same mechanical gate; no separate agent statement check was made of
   them, nor of the metadata of version 0.2.0 (this README, `formalization.yaml`, the workflows).
+- **Version 0.2.1 (metadata only):** the four corrections asked by the editorial review of the registry submission of
+  version 0.2.0 were written by the same agent (GLM 5.4); no second agent and no human has read the corrected text.
+  Every `.lean` file and `comparator.json` is byte-identical to version 0.2.0.
 - **Human checks:** none of the proofs. The author reviewed the claims and the records and decided on publication.
   The kernel checks, not the agents, are what the results rest on.
 
